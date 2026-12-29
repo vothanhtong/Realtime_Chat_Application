@@ -101,7 +101,7 @@ Dán vào `FIREBASE_SERVICE_ACCOUNT_BASE64` trên Render. Log khởi động đ�
 | Triệu chứng | Nguyên nhân / cách sửa |
 |---|---|
 | Request đầu tiên mất 30–50 giây | Render free tier ngủ sau ~15 phút không có request. Frontend đã đặt timeout 30 giây. Muốn hết hẳn thì nâng gói, hoặc ping `/api/health` định kỳ |
-| Lỗi CORS / socket không kết nối | `CLIENT_URL` trên Render thiếu domain Vercel (phải khớp tuyệt đối: `https://`, không có `/` ở cuối) |
+| Lỗi CORS / socket không kết nối | `CLIENT_URL` trên Render thiếu domain Vercel hoặc sai định dạng (phải có `https://`; dấu `/` ở cuối được tự bỏ). Xem dòng `🌐 CORS origins:` trong log Render và so với domain trên thanh địa chỉ trình duyệt. Kiểm tra nhanh: `curl -si -X OPTIONS -H "Origin: https://<app>.vercel.app" -H "Access-Control-Request-Method: POST" https://<service>.onrender.com/api/auth/refresh \| grep -i allow-origin` phải in ra domain Vercel |
 | F5 là bị đăng xuất | Backend thiếu `NODE_ENV=production` nên cookie không có `Secure; SameSite=None`. Hoặc xem dòng Safari bên dưới |
 | Safari / iPhone hay bị đăng xuất | Safari chặn cookie bên thứ ba (`*.vercel.app` ↔ `*.onrender.com` là hai site khác nhau). Cách sửa triệt để: dùng tên miền riêng chung một site, ví dụ `app.ten-mien.com` + `api.ten-mien.com` |
 | Ảnh biến mất sau khi deploy lại | Chưa cấu hình Cloudinary nên ảnh đã lưu trên ổ đĩa tạm của Render |

@@ -9,6 +9,7 @@ import { verifyFirebaseToken } from "../config/firebase.js";
 import { validateSignIn, validateSignUp, RESERVED_EMAIL_DOMAIN } from "../validators/index.js";
 import { ACCESS_TOKEN_TTL, REFRESH_TOKEN_TTL_MS } from "../config/constants.js";
 import { disconnectUserSockets } from "../realtime/emitter.js";
+import { getPrimaryClientUrl } from "../config/cors.js";
 
 /**
  * Authentication & account lifecycle. Transport-agnostic: returns tokens,
@@ -27,8 +28,7 @@ const escapeHtml = (s = "") =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
   );
 
-const clientUrl = () =>
-  process.env.CLIENT_URL?.split(",")[0]?.trim() || "http://localhost:5173";
+const clientUrl = getPrimaryClientUrl;
 
 const createTransporter = () =>
   nodemailer.createTransport({

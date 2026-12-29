@@ -11,6 +11,7 @@ import { initSocket } from "./socket/index.js";
 import { initializeFirebase } from "./config/firebase.js";
 import { IS_PRODUCTION } from "./config/constants.js";
 import { hasCloudinary } from "./services/storageService.js";
+import { getAllowedOrigins, findInvalidOrigins } from "./config/cors.js";
 
 // ─── Fail fast on missing configuration ───────────────────────────────────────
 const REQUIRED_ENV = ["MONGODB_CONNECTIONSTRING", "ACCESS_TOKEN_SECRET", "CLIENT_URL"];
@@ -18,6 +19,16 @@ const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
 if (missing.length) {
   console.error(`❌ Thiếu biến môi trường bắt buộc: ${missing.join(", ")} (xem Backend/.env.example)`);
   process.exit(1);
+}
+
+// CORS: in ra để đối chiếu với domain frontend thật (lỗi deploy hay gặp nhất)
+console.log(`🌐 CORS origins: ${getAllowedOrigins().join(", ")}`);
+const invalidOrigins = findInvalidOrigins();
+if (invalidOrigins.length) {
+  console.warn(
+    `⚠️  CLIENT_URL có giá trị không khớp được với trình duyệt: ${invalidOrigins.join(", ")} ` +
+      "— cần dạng https://ten-mien (có https://, không có đường dẫn)"
+  );
 }
 
 // ─── Third-party SDKs ─────────────────────────────────────────────────────────
