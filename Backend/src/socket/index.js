@@ -8,6 +8,7 @@ import { setIO, userRoom, conversationRoom } from "../realtime/emitter.js";
 import { AppError } from "../utils/AppError.js";
 import { createSocketRateLimiter } from "../utils/socketRateLimiter.js";
 import { SOCKET_RATE_LIMITS } from "../config/constants.js";
+import { getAllowedOrigins } from "../config/cors.js";
 
 /**
  * Socket transport layer: authenticates sockets, manages rooms, and maps events
@@ -19,8 +20,8 @@ import { SOCKET_RATE_LIMITS } from "../config/constants.js";
 export const initSocket = (httpServer) => {
   const io = new Server(httpServer, {
     cors: {
-      // CLIENT_URL là list phân cách bằng dấu phẩy
-      origin: process.env.CLIENT_URL?.split(",").map((u) => u.trim()).filter(Boolean),
+      // Cùng danh sách với CORS của Express (CLIENT_URL, đã bỏ "/" cuối)
+      origin: getAllowedOrigins(),
       credentials: true,
     },
     connectionStateRecovery: {

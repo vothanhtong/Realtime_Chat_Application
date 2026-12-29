@@ -15,6 +15,7 @@ import { errorHandler } from "./middlewares/errorHandler.js";
 import { protectedRoute } from "./middlewares/authMiddleware.js";
 import { UPLOADS_ROOT } from "./services/storageService.js";
 import { JSON_BODY_LIMIT, IS_PRODUCTION } from "./config/constants.js";
+import { getAllowedOrigins } from "./config/cors.js";
 
 import authRoute from "./routes/authRoute.js";
 import userRoute from "./routes/userRoute.js";
@@ -63,7 +64,7 @@ export const createApp = ({ rateLimit: enableRateLimit = true } = {}) => {
     })
   );
 
-  const allowedOrigins = process.env.CLIENT_URL?.split(",").map((u) => u.trim()).filter(Boolean) ?? [];
+  const allowedOrigins = getAllowedOrigins();
   // CORS trước rate limit → response 429 vẫn có header CORS (trình duyệt đọc được lỗi)
   app.use(
     cors({
